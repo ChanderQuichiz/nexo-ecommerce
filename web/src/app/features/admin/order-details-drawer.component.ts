@@ -10,45 +10,52 @@ import { Order, OrderStatus } from '../../core/models';
   template: `
     @if (order) {
       <div class="p-6 h-full flex flex-col">
-        <div class="flex justify-between items-center mb-6">
-          <h3 class="text-xl font-bold text-slate-800">Pedido #{{ order.id.substring(0, 8) }}</h3>
-          <button (click)="close.emit()" class="text-slate-500 hover:text-slate-700 font-bold">✕</button>
+        <div class="flex justify-between items-start gap-4 mb-6 pb-5 border-b border-[#EFEAE6]">
+          <div>
+            <p class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#A06245] mb-2">Pedido</p>
+            <h3 class="text-lg font-bold tracking-tight text-[#1C1F23]">Pedido #{{ order.id.substring(0, 8) }}</h3>
+          </div>
+          <button (click)="close.emit()" class="p-2 text-[#7A7571] hover:text-[#1C1F23] hover:bg-[#F7F4F1] rounded-lg transition-colors" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         </div>
-        
+
         <div class="space-y-6 flex-1">
-          <div class="bg-slate-50 p-4 rounded-lg">
-            <h4 class="font-semibold text-slate-800 mb-2">Estado del pedido</h4>
+          <div class="bg-[#FCFAF8] p-4 rounded-2xl border border-[#EFEAE6]">
+            <label class="block text-sm font-medium text-[#3D3A37] mb-2">Estado del pedido</label>
             <select
               [(ngModel)]="bufferedStatus"
-              class="bg-white border border-slate-300 text-slate-700 text-sm rounded-lg w-full p-2.5"
+              class="w-full px-4 py-3 border border-[#DCD5CF] rounded-xl bg-white text-[#1C1F23] text-sm focus:outline-none focus:border-[#B86F52] transition-colors"
             >
               <option value="SHIPPED">Enviado</option>
               <option value="DELIVERED">Entregado</option>
               <option value="CANCELED">Cancelado</option>
             </select>
-            
+
             @if (bufferedStatus !== order.status) {
-              <div class="flex gap-2 mt-3">
-                <button (click)="onConfirm()" class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700">Confirmar</button>
-                <button (click)="onCancel()" class="bg-slate-200 text-slate-700 px-3 py-1.5 rounded text-sm hover:bg-slate-300">Cancelar</button>
+              <div class="flex gap-2 mt-4">
+                <button (click)="onConfirm()" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#1C1F23] hover:bg-[#B86F52] transition-colors">Guardar</button>
+                <button (click)="onCancel()" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#3D3A37] border border-[#DCD5CF] hover:border-[#B86F52] transition-colors">Cancelar</button>
               </div>
             }
           </div>
 
           <div>
-            <h4 class="font-semibold text-slate-800 border-b pb-2">Dirección de envío</h4>
-            <p class="text-sm text-slate-600 mt-2">{{ order.shippingAddress?.address }}</p>
-            <p class="text-sm text-slate-600">{{ order.shippingAddress?.city }}</p>
-            <p class="text-sm text-slate-600">Tel: {{ order.shippingAddress?.phone }}</p>
+            <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A8581] mb-3">Entrega</p>
+            <div class="text-sm text-[#5F5A56] space-y-1.5">
+              <p class="text-[#1C1F23] font-medium">{{ order.shippingAddress?.address }}</p>
+              <p>{{ order.shippingAddress?.city }}</p>
+              <p>{{ order.shippingAddress?.phone }}</p>
+            </div>
           </div>
-          
+
           <div>
-            <h4 class="font-semibold text-slate-800 border-b pb-2">Productos</h4>
-            <ul class="text-sm text-slate-600 mt-2 space-y-2">
+            <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A8581] mb-3">Productos</p>
+            <ul class="space-y-3">
               @for (item of order.items; track item.product.id) {
-                <li class="flex justify-between">
-                  <span>{{ item.product.name }} (x{{ item.quantity }})</span>
-                  <span>{{ (item.product.price * item.quantity) | currency }}</span>
+                <li class="flex justify-between gap-4 text-sm">
+                  <span class="text-[#5F5A56]">{{ item.product.name }} <span class="text-[#8A8581]">× {{ item.quantity }}</span></span>
+                  <span class="font-medium text-[#1C1F23]">{{ (item.product.price * item.quantity) | currency }}</span>
                 </li>
               }
             </ul>

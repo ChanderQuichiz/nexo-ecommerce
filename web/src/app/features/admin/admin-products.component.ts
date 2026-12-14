@@ -10,127 +10,115 @@ import { ProductDetailsDrawerComponent } from './product-details-drawer.componen
   standalone: true,
   imports: [CommonModule, FormsModule, ProductDetailsDrawerComponent],
   template: `
-    <div class="flex h-screen overflow-hidden">
-      <!-- Main Content -->
-      <div class="flex-1 overflow-y-auto p-8">
-        <div class="space-y-8">
-          <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold text-slate-800">Gestión de Productos</h2>
-            <button
-              (click)="showAddForm.set(!showAddForm())"
-              class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-            >
-              {{ showAddForm() ? 'Cerrar' : 'Nuevo Producto' }}
-            </button>
+    <div class="flex min-h-[calc(100vh-10rem)] gap-6">
+      <div class="flex-1 min-w-0 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-[12px] font-semibold tracking-[0.18em] uppercase text-[#A06245] mb-2">Catálogo</p>
+            <h2 class="text-2xl font-bold tracking-tight text-[#1C1F23]">Productos</h2>
+            <p class="mt-1 text-sm text-[#6A6561]">Administra los productos visibles en la tienda.</p>
           </div>
+          <button
+            (click)="showAddForm.set(!showAddForm())"
+            class="inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#1C1F23] hover:bg-[#B86F52] transition-colors"
+          >
+            {{ showAddForm() ? 'Cerrar' : 'Nuevo producto' }}
+          </button>
+        </div>
 
-          <!-- New Product Form -->
-          @if (showAddForm()) {
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-              <h3 class="text-lg font-semibold mb-4 text-slate-700">Añadir Nuevo Producto</h3>
-              @if (errorMessage()) {
-                <p class="mb-4 text-sm text-red-600">{{ errorMessage() }}</p>
-              }
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="space-y-4">
-                  <input
-                    [(ngModel)]="newProduct.name"
-                    placeholder="Nombre del producto"
-                    class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                  />
-                  <div class="grid grid-cols-2 gap-4">
-                    <input
-                      [(ngModel)]="newProduct.price"
-                      type="number"
-                      placeholder="Precio"
-                      class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
-                    <input
-                      [(ngModel)]="newProduct.stock"
-                      type="number"
-                      placeholder="Stock"
-                      class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                    />
+        @if (showAddForm()) {
+          <div class="bg-white p-6 sm:p-7 rounded-2xl border border-[#E7E1DC]">
+            <div class="mb-6">
+              <h3 class="text-lg font-semibold text-[#1C1F23]">Añadir producto</h3>
+              <p class="mt-1 text-sm text-[#7A7571]">Completa la información y publica el producto.</p>
+            </div>
+            @if (errorMessage()) {
+              <p class="mb-4 rounded-xl border border-[#F0D8D4] bg-[#FDF7F6] px-4 py-3 text-sm text-[#A14A3A]">{{ errorMessage() }}</p>
+            }
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-[#3D3A37] mb-2">Nombre</label>
+                  <input [(ngModel)]="newProduct.name" placeholder="Nombre del producto" class="w-full px-4 py-3 border border-[#DCD5CF] rounded-xl bg-[#FCFAF8] text-[#1C1F23] placeholder-[#A8A29D] focus:outline-none focus:border-[#B86F52] focus:bg-white transition-colors" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium text-[#3D3A37] mb-2">Precio</label>
+                    <input [(ngModel)]="newProduct.price" type="number" placeholder="0.00" class="w-full px-4 py-3 border border-[#DCD5CF] rounded-xl bg-[#FCFAF8] text-[#1C1F23] focus:outline-none focus:border-[#B86F52] focus:bg-white transition-colors" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-[#3D3A37] mb-2">Stock</label>
+                    <input [(ngModel)]="newProduct.stock" type="number" placeholder="0" class="w-full px-4 py-3 border border-[#DCD5CF] rounded-xl bg-[#FCFAF8] text-[#1C1F23] focus:outline-none focus:border-[#B86F52] focus:bg-white transition-colors" />
                   </div>
                 </div>
+              </div>
 
-                <div class="space-y-4">
-                  <label class="block text-sm font-medium text-slate-600"
-                    >Imagen del Producto</label
-                  >
-                  <div class="flex items-center justify-center w-full">
-                    <label
-                      class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors"
-                    >
-                      <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                        <p class="mb-2 text-sm text-slate-500">
-                          <span class="font-semibold">Click para subir</span>
-                        </p>
-                      </div>
-                      <input
-                        type="file"
-                        (change)="onFileSelected($event)"
-                        class="hidden"
-                        accept="image/*"
-                      />
-                    </label>
+              <div class="space-y-2">
+                <label class="block text-sm font-medium text-[#3D3A37]">Imagen del producto</label>
+                <label class="flex flex-col items-center justify-center w-full h-36 border border-dashed border-[#D6CEC7] rounded-xl cursor-pointer bg-[#FCFAF8] hover:bg-[#F7F4F1] transition-colors">
+                  <div class="flex flex-col items-center justify-center py-5 text-center px-4">
+                    <svg class="w-6 h-6 text-[#A06245] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16" />
+                    </svg>
+                    <p class="text-sm text-[#5F5A56]"><span class="font-medium text-[#1C1F23]">Sube una imagen</span> desde tu equipo</p>
+                    <p class="text-xs text-[#8A8581] mt-1">PNG, JPG o WEBP (máx. 5 MB)</p>
                   </div>
-                </div>
+                  <input type="file" (change)="onFileSelected($event)" class="hidden" accept="image/*" />
+                </label>
+              </div>
 
-                <div
-                  class="flex flex-col items-center justify-center bg-slate-50 rounded-lg border border-slate-200 p-2"
-                >
-                  @if (imagePreview()) {
-                    <img
-                      [src]="imagePreview()"
-                      class="h-24 w-24 object-cover rounded-md shadow-sm mb-2"
-                    />
-                  } @else {
-                    <div
-                      class="h-24 w-24 bg-slate-200 rounded-md flex items-center justify-center text-slate-400 text-xs"
-                    >
-                      Sin vista previa
+              <div class="flex items-center justify-center bg-[#FCFAF8] rounded-xl border border-[#E7E1DC] p-4 min-h-[9rem]">
+                @if (imagePreview()) {
+                  <img [src]="imagePreview()" class="h-28 w-28 object-cover rounded-xl border border-[#E7E1DC]" alt="Vista previa del producto" />
+                } @else {
+                  <div class="text-center">
+                    <div class="w-14 h-14 mx-auto rounded-xl bg-[#F3EFEB] flex items-center justify-center text-[#A8A29D] mb-2">
+                      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     </div>
-                  }
-                </div>
+                    <p class="text-xs text-[#8A8581]">Sin vista previa</p>
+                  </div>
+                }
+              </div>
 
+              <div class="md:col-span-2 lg:col-span-3 pt-2">
                 <button
                   (click)="addProduct()"
                   [disabled]="!newProduct.name || newProduct.price <= 0 || !selectedFile || loading()"
-                  class="md:col-span-2 lg:col-span-3 bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-lg disabled:opacity-50"
+                  class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#1C1F23] hover:bg-[#B86F52] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  Guardar y Publicar Producto
+                  {{ loading() ? 'Guardando...' : 'Guardar producto' }}
                 </button>
               </div>
             </div>
-          }
+          </div>
+        }
 
-          <!-- Product List -->
-          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <table class="w-full text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200">
+        <div class="bg-white rounded-2xl border border-[#E7E1DC] overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead class="bg-[#FCFAF8] border-b border-[#E7E1DC]">
                 <tr>
-                  <th class="px-6 py-4 text-sm font-semibold text-slate-600">Producto</th>
-                  <th class="px-6 py-4 text-sm font-semibold text-slate-600">Categoría</th>
-                  <th class="px-6 py-4 text-sm font-semibold text-slate-600 text-right">Precio</th>
-                  <th class="px-6 py-4 text-sm font-semibold text-slate-600 text-right">Stock</th>
-                  <th class="px-6 py-4 text-sm font-semibold text-slate-600 text-center">Estado</th>
+                  <th class="px-6 py-4 text-xs font-semibold tracking-[0.08em] uppercase text-[#7A7571]">Producto</th>
+                  <th class="px-6 py-4 text-xs font-semibold tracking-[0.08em] uppercase text-[#7A7571]">Categoría</th>
+                  <th class="px-6 py-4 text-xs font-semibold tracking-[0.08em] uppercase text-[#7A7571] text-right">Precio</th>
+                  <th class="px-6 py-4 text-xs font-semibold tracking-[0.08em] uppercase text-[#7A7571] text-right">Stock</th>
+                  <th class="px-6 py-4 text-xs font-semibold tracking-[0.08em] uppercase text-[#7A7571] text-center">Estado</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-200">
+              <tbody class="divide-y divide-[#EFEAE6]">
                 @for (p of products(); track p.id) {
-                  <tr class="hover:bg-slate-50 transition-colors cursor-pointer" (click)="selectedProduct.set(p)">
+                  <tr class="hover:bg-[#FAF8F6] transition-colors cursor-pointer" (click)="selectedProduct.set(p)">
                     <td class="px-6 py-4">
                       <div class="flex items-center gap-3">
-                        <img [src]="p.imageUrl" [alt]="p.name" class="w-10 h-10 rounded object-cover border border-slate-200" />
-                        <span class="font-medium text-slate-900">{{ p.name }}</span>
+                        <img [src]="p.imageUrl" [alt]="p.name" class="w-11 h-11 rounded-xl object-cover border border-[#E7E1DC] bg-[#F3EFEB]" />
+                        <span class="font-medium text-[#1C1F23]">{{ p.name }}</span>
                       </div>
                     </td>
-                    <td class="px-6 py-4 text-slate-600 text-sm">{{ p.category }}</td>
-                    <td class="px-6 py-4 text-right">{{ p.price | currency }}</td>
-                    <td class="px-6 py-4 text-right">{{ p.stock }}</td>
+                    <td class="px-6 py-4 text-[#5F5A56] text-sm">{{ p.category }}</td>
+                    <td class="px-6 py-4 text-right text-sm text-[#1C1F23]">{{ p.price | currency }}</td>
+                    <td class="px-6 py-4 text-right text-sm text-[#5F5A56]">{{ p.stock }}</td>
                     <td class="px-6 py-4 text-center">
-                      <span [class]="p.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'" class="px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                      <span [class]="p.active ? 'bg-[#EEF5EC] text-[#4F6A4A]' : 'bg-[#F7F1EF] text-[#8A6A64]'" class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold">
                         {{ p.active ? 'Activo' : 'Inactivo' }}
                       </span>
                     </td>
@@ -142,10 +130,9 @@ import { ProductDetailsDrawerComponent } from './product-details-drawer.componen
         </div>
       </div>
 
-      <!-- Drawer -->
       @if (selectedProduct()) {
-        <div class="w-96 border-l border-slate-200 bg-white overflow-y-auto">
-          <app-product-details-drawer 
+        <div class="w-[360px] shrink-0 border border-[#E7E1DC] bg-white rounded-2xl overflow-y-auto self-start sticky top-0">
+          <app-product-details-drawer
             [product]="selectedProduct()"
             (close)="selectedProduct.set(null)"
             (save)="handleSave($event)"
@@ -160,7 +147,7 @@ export class AdminProductsComponent {
   products = signal<Product[]>([]);
   showAddForm = signal(false);
   selectedProduct = signal<Product | null>(null);
-  
+
   loading = signal(false);
   errorMessage = signal('');
   imagePreview = signal<string | null>(null);
@@ -214,10 +201,10 @@ export class AdminProductsComponent {
       .addProduct(this.newProduct, this.selectedFile || undefined)
       .subscribe({
         next: () => {
-        this.loadProducts();
-        this.resetForm();
-        this.loading.set(false);
-        this.showAddForm.set(false);
+          this.loadProducts();
+          this.resetForm();
+          this.loading.set(false);
+          this.showAddForm.set(false);
         },
         error: () => {
           this.loading.set(false);

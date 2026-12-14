@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../../core/product.service';
@@ -11,88 +11,101 @@ import { Observable } from 'rxjs';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <div class="container mx-auto px-4 py-8">
-      <h1 class="text-3xl font-bold mb-8 text-gray-800">Catálogo de Productos</h1>
+    <div class="space-y-10">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-8 border-b border-[#E7E1DC]">
+        <div class="lg:col-span-7">
+          <p class="text-[12px] font-semibold tracking-[0.18em] uppercase text-[#A06245] mb-4">NEXO Tech</p>
+          <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-[#1C1F23] leading-[1.08] max-w-2xl">
+            Tecnología que encaja en tu vida diaria.
+          </h1>
+          <p class="mt-5 text-[16px] text-[#5F5A56] leading-relaxed max-w-xl">
+            Equipos y accesorios seleccionados para trabajar, crear y conectar desde casa.
+          </p>
+        </div>
+        <div class="lg:col-span-5 lg:justify-self-end">
+          <div class="flex flex-wrap gap-3 text-sm text-[#5F5A56]">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E7E1DC]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B86F52]"></span>
+              Envío a domicilio
+            </span>
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E7E1DC]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B86F52]"></span>
+              Compra segura
+            </span>
+          </div>
+        </div>
+      </section>
 
       @if (products$ | async; as products) {
         @if (products.length > 0) {
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight text-[#1C1F23]">Nuestros productos</h2>
+              <p class="mt-1 text-sm text-[#7A7571]">{{ products.length }} productos disponibles</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @for (product of products; track product.id) {
-              <div
-                class="bg-white rounded-lg shadow-md overflow-hidden flex flex-col border border-gray-100 transition-transform hover:-translate-y-1"
-              >
-                <a
-                  [routerLink]="['/product', product.id]"
-                  class="block h-48 overflow-hidden bg-gray-200"
-                >
+              <article class="group bg-white rounded-2xl border border-[#E7E1DC] overflow-hidden flex flex-col transition-shadow duration-200 hover:shadow-lg hover:shadow-black/[0.03]">
+                <a [routerLink]="['/product', product.id]" class="block aspect-[4/3] overflow-hidden bg-[#F3EFEB]">
                   <img
                     [src]="product.imageUrl"
                     [alt]="product.name"
-                    class="w-full h-full object-cover"
+                    loading="lazy"
+                    class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </a>
-                <div class="p-4 flex-grow flex flex-col">
-                  <h2 class="text-lg font-semibold mb-2 text-gray-800">{{ product.name }}</h2>
-                  <p class="text-gray-600 text-sm mb-4 line-clamp-2 flex-grow">
-                    {{ product.description }}
-                  </p>
-                  <div class="flex items-center justify-between mb-4">
-                    <span class="text-xl font-bold text-indigo-600">{{
-                      product.price | currency
-                    }}</span>
-                    @if (product.stock === 0) {
-                      <span class="text-xs font-semibold px-2 py-1 bg-red-100 text-red-600 rounded"
-                        >Agotado</span
-                      >
-                    } @else {
-                      <span
-                        class="text-xs font-semibold px-2 py-1 bg-green-100 text-green-600 rounded"
-                        >Stock: {{ product.stock }}</span
-                      >
-                    }
+                <div class="p-5 flex flex-col flex-grow">
+                  <p class="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#8A8581] mb-2">{{ product.category }}</p>
+                  <a [routerLink]="['/product', product.id]" class="block">
+                    <h3 class="text-[17px] font-semibold text-[#1C1F23] leading-snug group-hover:text-[#A06245] transition-colors">
+                      {{ product.name }}
+                    </h3>
+                  </a>
+                  <p class="mt-2 text-sm text-[#6A6561] leading-relaxed line-clamp-2 flex-grow">{{ product.description }}</p>
+
+                  <div class="mt-5 pt-4 border-t border-[#F0EBE7] flex items-center justify-between gap-4">
+                    <div>
+                      <span class="text-lg font-bold text-[#1C1F23]">{{ product.price | currency }}</span>
+                      @if (product.stock === 0) {
+                        <p class="text-xs text-[#B05A4A] mt-1">Agotado</p>
+                      } @else {
+                        <p class="text-xs text-[#7A7571] mt-1">{{ product.stock }} disponibles</p>
+                      }
+                    </div>
+                    <button
+                      (click)="addToCart(product)"
+                      [disabled]="product.stock === 0"
+                      class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                      [class.bg-[#1C1F23]]="product.stock > 0"
+                      [class.text-white]="product.stock > 0"
+                      [class.hover:bg-[#B86F52]]="product.stock > 0"
+                      [class.bg-[#F3EFEB]]="product.stock === 0"
+                      [class.text-[#8A8581]]="product.stock === 0"
+                    >
+                      {{ product.stock === 0 ? 'Sin stock' : 'Agregar' }}
+                    </button>
                   </div>
-                  <button
-                    (click)="addToCart(product)"
-                    [disabled]="product.stock === 0"
-                    class="w-full py-2 px-4 rounded font-medium transition-colors"
-                    [class.bg-indigo-600]="product.stock > 0"
-                    [class.hover:bg-indigo-700]="product.stock > 0"
-                    [class.text-white]="product.stock > 0"
-                    [class.bg-gray-200]="product.stock === 0"
-                    [class.text-gray-500]="product.stock === 0"
-                    [class.cursor-not-allowed]="product.stock === 0"
-                  >
-                    Añadir al carrito
-                  </button>
                 </div>
-              </div>
+              </article>
             }
           </div>
         } @else {
-          <div
-            class="text-center py-20 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-16 w-16 mx-auto text-gray-400 mb-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-              />
-            </svg>
-            <h2 class="text-xl font-medium text-gray-600">El catálogo está vacío</h2>
-            <p class="text-gray-400 mt-2">Vuelve pronto para ver nuestras novedades.</p>
+          <div class="py-20 px-6 bg-white rounded-2xl border border-[#E7E1DC] text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#F7F4F1] flex items-center justify-center text-[#A06245] mb-5">
+              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8 4-8-4m16 0l-8-4-8 4m16 0v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <h2 class="text-xl font-semibold text-[#1C1F23]">Aún no hay productos</h2>
+            <p class="mt-2 text-[#6A6561] max-w-sm mx-auto">Estamos preparando el catálogo. Vuelve pronto para ver las novedades.</p>
           </div>
         }
       } @else {
-        <div class="flex justify-center items-center h-64">
-          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+        <div class="flex flex-col items-center justify-center py-24 gap-4">
+          <div class="h-10 w-10 rounded-full border-2 border-[#E7E1DC] border-t-[#B86F52] animate-spin"></div>
+          <p class="text-sm text-[#7A7571]">Cargando productos</p>
         </div>
       }
     </div>

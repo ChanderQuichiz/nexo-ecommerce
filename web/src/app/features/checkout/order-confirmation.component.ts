@@ -9,110 +9,72 @@ import { NotificationService } from '../../core/notification.service';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <div class="container mx-auto px-4 py-16 max-w-2xl text-center">
-      <div class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 animate-fade-in">
-        <div
-          class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-10 w-10"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
+    <div class="max-w-3xl mx-auto px-4 py-10">
+      <div class="bg-white rounded-3xl border border-[#E7E1DC] p-8 sm:p-10">
+        <div class="max-w-xl">
+          <div class="w-12 h-12 rounded-2xl bg-[#F3EAE6] text-[#A06245] flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+
+          <p class="text-[12px] font-semibold tracking-[0.18em] uppercase text-[#A06245] mb-3">Pedido confirmado</p>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#1C1F23]">Gracias por tu compra</h1>
+          <p class="mt-3 text-[16px] text-[#5F5A56] leading-relaxed">Recibimos tu pedido. Puedes revisar el detalle y descargar tu comprobante cuando lo necesites.</p>
         </div>
 
-        <h1 class="text-3xl font-bold text-gray-800 mb-2">¡Pedido Confirmado!</h1>
-        <p class="text-gray-600 mb-8">Gracias por tu compra. Tu pedido está en camino.</p>
-
         @if (order) {
-          <div class="bg-gray-50 rounded-xl p-6 text-left mb-8">
-            <div class="flex justify-between mb-4 border-b border-gray-200 pb-2">
-              <span class="text-gray-500">Orden #:</span>
-              <span class="font-bold text-gray-800">{{ order.id }}</span>
-            </div>
-            <div class="flex justify-between mb-4 border-b border-gray-200 pb-2">
-              <span class="text-gray-500">Fecha:</span>
-              <span class="font-medium">{{ order.date | date: 'short' }}</span>
+          <div class="mt-10 border border-[#E7E1DC] rounded-2xl overflow-hidden">
+            <div class="px-6 py-5 bg-[#FCFAF8] border-b border-[#EFEAE6] grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A8581] mb-1">Número de pedido</p>
+                <p class="font-mono text-sm text-[#1C1F23] break-all">{{ order.id }}</p>
+              </div>
+              <div class="sm:text-right">
+                <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A8581] mb-1">Fecha</p>
+                <p class="text-sm text-[#3D3A37]">{{ order.date | date: 'medium' }}</p>
+              </div>
             </div>
 
-            <div class="mt-4">
-              <h3 class="font-semibold mb-2">Productos:</h3>
-              <ul class="space-y-2">
+            <div class="px-6 py-5">
+              <p class="text-sm font-semibold text-[#1C1F23] mb-4">Productos</p>
+              <ul class="space-y-3">
                 @for (item of order.items; track item.product.id) {
-                  <li class="flex justify-between text-sm">
-                    <span>{{ item.quantity }}x {{ item.product.name }}</span>
-                    <span>{{ item.product.price * item.quantity | currency }}</span>
+                  <li class="flex items-start justify-between gap-4 text-sm">
+                    <span class="text-[#5F5A56]">{{ item.quantity }} × {{ item.product.name }}</span>
+                    <span class="font-medium text-[#1C1F23]">{{ item.product.price * item.quantity | currency }}</span>
                   </li>
                 }
               </ul>
             </div>
 
-            <div
-              class="mt-4 pt-4 border-t border-gray-200 flex justify-between font-bold text-lg text-indigo-700"
-            >
-              <span>Total Pagado:</span>
-              <span>{{ order.total | currency }}</span>
+            <div class="px-6 py-5 bg-[#FCFAF8] border-t border-[#EFEAE6] flex items-center justify-between gap-4">
+              <span class="text-sm font-medium text-[#3D3A37]">Total pagado</span>
+              <span class="text-2xl font-bold text-[#1C1F23]">{{ order.total | currency }}</span>
             </div>
           </div>
         }
 
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
           <button
             (click)="downloadPdf()"
-            class="flex-1 bg-white border-2 border-indigo-600 text-indigo-600 py-3 px-6 rounded-lg font-bold hover:bg-indigo-50 transition-colors flex items-center justify-center"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-[#1C1F23] border border-[#DCD5CF] hover:border-[#B86F52] transition-colors"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5 mr-2"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            Descargar PDF
+            Descargar comprobante
           </button>
           <a
             routerLink="/catalog"
-            class="flex-1 bg-indigo-600 text-white py-3 px-6 rounded-lg font-bold hover:bg-indigo-700 transition-colors flex items-center justify-center"
+            class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#1C1F23] hover:bg-[#B86F52] transition-colors"
           >
-            Seguir Comprando
+            Seguir comprando
           </a>
         </div>
       </div>
     </div>
   `,
-  styles: [
-    `
-      .animate-fade-in {
-        animation: fadeIn 0.5s ease-out;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: scale(0.95);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
-      }
-    `,
-  ],
 })
 export class OrderConfirmationComponent implements OnInit {
   order?: Order;
@@ -127,7 +89,6 @@ export class OrderConfirmationComponent implements OnInit {
 
   ngOnInit(): void {
     if (!this.order) {
-      // Could redirect to catalog if accessed directly
     }
   }
 
