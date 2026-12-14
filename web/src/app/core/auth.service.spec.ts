@@ -27,7 +27,11 @@ describe('AuthService', () => {
       id: 'client-1', email: 'client@example.com', name: 'Client', role: 'Client',
     }));
 
-    const restored = new AuthService(TestBed.inject(HttpClient));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()],
+    });
+    const restored = TestBed.inject(AuthService);
 
     expect(restored.isAuthenticated()).toBe(true);
     expect(restored.currentUser()?.id).toBe('client-1');
