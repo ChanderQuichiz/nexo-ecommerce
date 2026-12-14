@@ -12,76 +12,81 @@ import { environment } from '../../../environments/environment';
   standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <main class="min-h-[calc(100vh-5rem)] bg-white px-4 py-8 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-6xl">
-        <a routerLink="/orders" class="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-black">
-          <span aria-hidden="true">←</span> Volver a mis pedidos
-        </a>
+    <div class="max-w-6xl mx-auto px-4 py-2 sm:py-4">
+      <a routerLink="/orders" class="inline-flex items-center gap-2 text-sm font-medium text-[#5F5A56] hover:text-[#1C1F23] transition-colors mb-8">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver a mis pedidos
+      </a>
 
-        @if (errorMessage()) {
-          <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-            {{ errorMessage() }}
-          </div>
-        }
+      @if (errorMessage()) {
+        <div class="mb-6 rounded-2xl border border-[#F0D8D4] bg-[#FDF7F6] p-4 text-sm text-[#A14A3A]">
+          {{ errorMessage() }}
+        </div>
+      }
 
-        @if (order(); as currentOrder) {
-          <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <section class="top-20 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky sm:p-8">
-              <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Pago seguro</p>
-              <h1 class="mt-3 text-3xl font-black tracking-tight text-black">Finaliza tu compra</h1>
-              <p class="mt-2 text-sm leading-6 text-slate-500">Tu información de pago es procesada de forma segura por Stripe.</p>
+      @if (order(); as currentOrder) {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <section class="lg:col-span-5 bg-white rounded-2xl border border-[#E7E1DC] p-6 sm:p-8 lg:sticky lg:top-28">
+            <p class="text-[12px] font-semibold tracking-[0.18em] uppercase text-[#A06245] mb-3">Pago seguro</p>
+            <h1 class="text-3xl font-bold tracking-tight text-[#1C1F23]">Finaliza tu compra</h1>
+            <p class="mt-3 text-sm text-[#6A6561] leading-relaxed">Tu pago se procesa de forma segura con Stripe. Nosotros no guardamos los datos de tu tarjeta.</p>
 
-              <div class="mt-8 border-t border-slate-200 pt-6">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Pedido</p>
-                <p class="mt-1 break-all font-mono text-sm text-slate-900">{{ currentOrder.id }}</p>
-                <div class="mt-6 space-y-3 text-sm">
-                  @for (item of currentOrder.items; track item.product.id) {
-                    <div class="flex justify-between gap-4">
-                      <span class="text-slate-600">{{ item.quantity }} × {{ item.product.name }}</span>
-                      <span class="font-bold text-slate-900">{{ item.product.price * item.quantity | currency }}</span>
-                    </div>
-                  }
-                </div>
-              </div>
+            <div class="mt-8 pt-6 border-t border-[#EFEAE6]">
+              <p class="text-xs font-semibold tracking-[0.12em] uppercase text-[#8A8581] mb-2">Pedido</p>
+              <p class="font-mono text-sm text-[#3D3A37] break-all">{{ currentOrder.id }}</p>
 
-              <div class="mt-8 border-t border-slate-200 pt-5">
-                <div class="flex items-center justify-between">
-                  <span class="text-lg font-bold text-slate-900">Total</span>
-                  <span class="text-3xl font-black text-black">{{ currentOrder.total | currency }}</span>
-                </div>
-              </div>
-            </section>
-
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-              <div class="mb-6">
-                <h2 class="text-2xl font-black text-black">Método de pago</h2>
-                <p class="mt-1 text-sm text-slate-500">Completa los datos para confirmar el pago.</p>
-              </div>
-
-              <div id="stripe-payment-element" class="min-h-24"></div>
-
-              <button
-                type="button"
-                (click)="confirmPayment()"
-                [disabled]="processing() || !paymentElementReady()"
-                class="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-black px-5 py-4 text-sm font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                @if (processing()) {
-                  <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
-                  Confirmando pago...
-                } @else {
-                  Pagar {{ currentOrder.total | currency }}
+              <div class="mt-6 space-y-3">
+                @for (item of currentOrder.items; track item.product.id) {
+                  <div class="flex justify-between gap-4 text-sm">
+                    <span class="text-[#5F5A56]">{{ item.quantity }} × {{ item.product.name }}</span>
+                    <span class="font-medium text-[#1C1F23]">{{ item.product.price * item.quantity | currency }}</span>
+                  </div>
                 }
-              </button>
+              </div>
+            </div>
 
-              <p class="mt-4 text-center text-xs leading-5 text-slate-500">
-                Tus datos de tarjeta no pasan por nuestro servidor.
-              </p>
-            </section>
-          </div>
-        }
-      </div>
-    </main>
+            <div class="mt-6 pt-5 border-t border-[#EFEAE6] flex items-baseline justify-between gap-4">
+              <span class="text-sm font-medium text-[#3D3A37]">Total</span>
+              <span class="text-3xl font-bold text-[#1C1F23]">{{ currentOrder.total | currency }}</span>
+            </div>
+          </section>
+
+          <section class="lg:col-span-7 bg-white rounded-2xl border border-[#E7E1DC] p-6 sm:p-8">
+            <div class="mb-6">
+              <h2 class="text-xl font-semibold text-[#1C1F23]">Método de pago</h2>
+              <p class="mt-1 text-sm text-[#7A7571]">Completa los datos para confirmar tu pago.</p>
+            </div>
+
+            <div id="stripe-payment-element" class="min-h-24"></div>
+
+            <button
+              type="button"
+              (click)="confirmPayment()"
+              [disabled]="processing() || !paymentElementReady()"
+              class="mt-8 w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#1C1F23] hover:bg-[#B86F52] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              @if (processing()) {
+                <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                Confirmando pago...
+              } @else {
+                Pagar {{ currentOrder.total | currency }}
+              }
+            </button>
+
+            <p class="mt-4 text-center text-xs text-[#8A8581] leading-relaxed">
+              Conexión cifrada. Los datos de tu tarjeta los gestiona Stripe.
+            </p>
+          </section>
+        </div>
+      } @else if (!errorMessage()) {
+        <div class="flex flex-col items-center justify-center py-24 gap-4">
+          <div class="h-10 w-10 rounded-full border-2 border-[#E7E1DC] border-t-[#B86F52] animate-spin"></div>
+          <p class="text-sm text-[#7A7571]">Cargando pago</p>
+        </div>
+      }
+    </div>
   `,
 })
 export class PaymentComponent implements OnInit {
@@ -135,13 +140,12 @@ export class PaymentComponent implements OnInit {
         this.processing.set(false);
         return;
       }
-      this.errorMessage.set('Pago confirmado. Verificando el estado de la orden...');
+      this.errorMessage.set('Pago confirmado. Verificando el estado del pedido...');
 
       if (result.paymentIntent?.id) {
         try {
           await firstValueFrom(this.orderService.notifyPaymentWebhook(result.paymentIntent.id));
         } catch {
-          // Si falla la notificación directa, el polling seguirá intentando
         }
       }
 

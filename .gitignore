@@ -9,3 +9,10 @@ target/
 *.jar
 *.class
 *.iml
+# Terraform local state/providers
+infra/.terraform/
+infra/bootstrap/.terraform/
+infra/backend.hcl
+infra/secrets.auto.tfvars
+*.tfstate
+*.tfstate.backup
